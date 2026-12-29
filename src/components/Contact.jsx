@@ -99,6 +99,7 @@ export default function Contact() {
           message: formData.message.trim(),
           _subject: `Portfolio Contact: ${formData.subject.trim()}`,
           _replyto: formData.email.trim(),
+          _captcha: 'false',
           _template: 'table',
         }),
       });
