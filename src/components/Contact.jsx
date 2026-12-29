@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Info,
   Loader2,
   Mail,
   Phone,
@@ -22,10 +23,11 @@ const INITIAL_FORM = {
   email: '',
   subject: '',
   message: '',
-  honey: '',
+  botcheck: false,
 };
 
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PERSONAL_INFO.email}`;
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const REQUEST_TIMEOUT_MS = 8000;
 
 function validateForm(values) {
   const errors = {};
@@ -54,6 +56,12 @@ export default function Contact() {
   const [copiedDraft, setCopiedDraft] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
+  const accessKey = (
+    import.meta.env.VITE_WEB3FORMS_KEY ||
+    PERSONAL_INFO.web3formsKey ||
+    ''
+  ).trim();
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     const nextValues = { ...formData, [name]: value };
@@ -74,7 +82,7 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.honey) return;
+    if (formData.botcheck) return;
 
     const allTouched = { name: true, email: true, subject: true, message: true };
     setTouched(allTouched);
@@ -83,59 +91,73 @@ export default function Contact() {
 
     if (Object.keys(validationErrors).length > 0) return;
 
+    const cleanData = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+    };
+
+    // If no Web3Forms access key is configured yet, prepare instant email/copy actions cleanly
+    if (!accessKey) {
+      setSubmitState({
+        status: 'ready',
+        errorMessage: '',
+        sentData: cleanData,
+      });
+      return;
+    }
+
     setSubmitState({ status: 'submitting', errorMessage: '', sentData: null });
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim(),
-          _subject: `Portfolio Contact: ${formData.subject.trim()}`,
-          _replyto: formData.email.trim(),
-          _captcha: 'false',
-          _template: 'table',
+          access_key: accessKey,
+          name: cleanData.name,
+          email: cleanData.email,
+          subject: `Portfolio Contact: ${cleanData.subject}`,
+          message: cleanData.message,
+          from_name: cleanData.name,
+          replyto: cleanData.email,
         }),
       });
 
       const data = await response.json().catch(() => ({}));
-      const isSuccess =
-        response.ok && (data.success === true || data.success === 'true');
-
-      if (!isSuccess) {
-        throw new Error(
-          data.message || 'Unable to deliver right now. Please try email or try again.',
-        );
+      if (!response.ok || data.success !== true) {
+        throw new Error(data.message || 'Could not deliver message automatically.');
       }
 
       setSubmitState({
         status: 'sent',
         errorMessage: '',
-        sentData: {
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim(),
-        },
+        sentData: cleanData,
       });
       setFormData(INITIAL_FORM);
       setTouched({});
       setErrors({});
     } catch (err) {
+      const timedOut = err instanceof Error && err.name === 'AbortError';
       setSubmitState({
         status: 'error',
-        errorMessage:
-          err instanceof Error && err.message
+        errorMessage: timedOut
+          ? 'The email service timed out. Use "Send via Email App" or "Copy Message" below.'
+          : err instanceof Error && err.message
             ? err.message
             : 'Network error while sending message.',
         sentData: null,
       });
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 
@@ -149,8 +171,10 @@ export default function Contact() {
     }
   };
 
+  const activeDraft = submitState.sentData || formData;
+
   const handleCopyFallbackMessage = async () => {
-    const formatted = `From: ${formData.name} <${formData.email}>\nSubject: ${formData.subject}\n\n${formData.message}`;
+    const formatted = `From: ${activeDraft.name} <${activeDraft.email}>\nSubject: ${activeDraft.subject}\n\n${activeDraft.message}`;
     try {
       await navigator.clipboard.writeText(formatted);
       setCopiedDraft(true);
@@ -161,9 +185,9 @@ export default function Contact() {
   };
 
   const buildMailtoHref = () => {
-    const subject = encodeURIComponent(formData.subject || 'Portfolio Inquiry');
+    const subject = encodeURIComponent(activeDraft.subject || 'Portfolio Inquiry');
     const body = encodeURIComponent(
-      `Hi Arshiya,\n\n${formData.message}\n\n— ${formData.name} (${formData.email})`,
+      `Hi Arshiya,\n\n${activeDraft.message}\n\n— ${activeDraft.name} (${activeDraft.email})`,
     );
     return `mailto:${PERSONAL_INFO.email}?subject=${subject}&body=${body}`;
   };
@@ -344,13 +368,11 @@ export default function Contact() {
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-[#245243] mt-0.5" aria-hidden="true" />
                     <div>
                       <h3 className="text-base font-bold text-[#141413]">
-                        Message submitted to {PERSONAL_INFO.email}
+                        Message delivered to {PERSONAL_INFO.email}
                       </h3>
                       <p className="mt-1 text-sm text-[#4E4D47] leading-relaxed">
-                        Thank you, {submitState.sentData.name}. Your inquiry has been sent via
-                        FormSubmit. (If this is the very first submission on this site, check{' '}
-                        <span className="font-medium text-[#141413]">{PERSONAL_INFO.email}</span>{' '}
-                        once to click FormSubmit&apos;s one-time activation link.)
+                        Thank you, {submitState.sentData.name}. Your message has been received and
+                        forwarded to my inbox.
                       </p>
                     </div>
                   </div>
@@ -373,6 +395,78 @@ export default function Contact() {
                     <span>Send Another Message</span>
                   </button>
                 </motion.div>
+              ) : submitState.status === 'ready' && submitState.sentData ? (
+                <motion.div
+                  key="ready-email-fallback"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  className="space-y-4"
+                >
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#DCD6C8] bg-[#F6F4EF] p-4">
+                    <Info className="h-5 w-5 shrink-0 text-[#B8502B] mt-0.5" aria-hidden="true" />
+                    <div>
+                      <h3 className="text-base font-bold text-[#141413]">
+                        Message validated — send directly via your email app
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm text-[#4E4D47] leading-relaxed">
+                        Background API relay needs a Web3Forms access key configured in{' '}
+                        <code className="font-mono text-xs">portfolioData.js</code>. Click below to
+                        send this message directly to {PERSONAL_INFO.email} right away.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#EDE9DF] bg-[#F6F4EF] p-4 space-y-1.5 text-sm">
+                    <p>
+                      <span className="font-mono text-xs text-[#706E65]">FROM: </span>
+                      <span className="font-medium text-[#141413]">
+                        {submitState.sentData.name} ({submitState.sentData.email})
+                      </span>
+                    </p>
+                    <p>
+                      <span className="font-mono text-xs text-[#706E65]">SUBJECT: </span>
+                      <span className="font-medium text-[#141413]">{submitState.sentData.subject}</span>
+                    </p>
+                    <p className="pt-2 border-t border-[#DCD6C8] text-[#4E4D47] whitespace-pre-wrap text-xs sm:text-sm">
+                      {submitState.sentData.message}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={buildMailtoHref()}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#F6F4EF] transition-colors hover:bg-[#B8502B]"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>Open in Email App</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyFallbackMessage}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#DCD6C8] bg-[#FFFFFF] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#141413] transition-colors hover:border-[#141413]"
+                    >
+                      {copiedDraft ? (
+                        <>
+                          <Check className="h-4 w-4 text-[#245243]" aria-hidden="true" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4" aria-hidden="true" />
+                          <span>Copy Message</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSubmitState({ status: 'idle', errorMessage: '', sentData: null })}
+                      className="ml-auto text-xs font-semibold text-[#4E4D47] underline underline-offset-4 hover:text-[#141413]"
+                    >
+                      Edit message
+                    </button>
+                  </div>
+                </motion.div>
               ) : (
                 <motion.form
                   key="contact-form"
@@ -383,15 +477,13 @@ export default function Contact() {
                   noValidate
                   className="space-y-4"
                 >
-                  {/* Honeypot field for spam bots */}
                   <input
-                    type="text"
-                    name="honey"
-                    value={formData.honey}
-                    onChange={handleChange}
-                    tabIndex={-1}
-                    autoComplete="off"
+                    type="checkbox"
+                    name="botcheck"
+                    checked={formData.botcheck}
+                    onChange={(e) => setFormData((p) => ({ ...p, botcheck: e.target.checked }))}
                     className="hidden"
+                    tabIndex={-1}
                     aria-hidden="true"
                   />
 
@@ -562,7 +654,9 @@ export default function Contact() {
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                     <p className="text-xs text-[#706E65]">
-                      Delivers directly to {PERSONAL_INFO.email}.
+                      {accessKey
+                        ? `Delivers directly to ${PERSONAL_INFO.email}.`
+                        : `Prepares email to ${PERSONAL_INFO.email}.`}
                     </p>
                     <button
                       type="submit"

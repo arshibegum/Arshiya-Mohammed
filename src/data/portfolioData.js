@@ -24,6 +24,8 @@ export const PERSONAL_INFO = {
   phone: '+91 9885911100',
   email: 'arshiyamohammed0530@gmail.com',
   emailIsPlaceholder: false,
+  // Get a free instant access key at https://web3forms.com using arshiyamohammed0530@gmail.com
+  web3formsKey: '',
   location: 'Andhra Pradesh, India',
   resumePath: `${import.meta.env.BASE_URL}Arshiya_Mohammed_Resume.pdf`,
   socials: {
