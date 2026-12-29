@@ -38,7 +38,7 @@ function MultiScreenPhoneStage({ project, onOpenModal, prefersReducedMotion }) {
               <img
                 src={scr.image}
                 alt={scr.alt}
-                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover object-top"
               />
               <span className="pointer-events-none absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#141413]/65 text-[#F6F4EF] opacity-0 transition-opacity group-hover/phone:opacity-100">
@@ -159,7 +159,7 @@ export default function Projects() {
                         <img
                           src={project.image}
                           alt={project.imageAlt}
-                          loading="lazy"
+                          decoding="async"
                           className="project-parallax-img h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                         <div className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#F6F4EF]/92 backdrop-blur-sm border border-[#DCD6C8] px-3 py-0.5 font-mono text-[10px] font-medium text-[#141413]">

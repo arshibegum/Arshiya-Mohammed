@@ -46,7 +46,10 @@ export default function CustomCursor() {
         dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       }
 
-      const interactiveEl = e.target.closest('[data-cursor], a, button, input, textarea, [role="button"]');
+      const interactiveEl =
+        e.target && typeof e.target.closest === 'function'
+          ? e.target.closest('[data-cursor], a, button, input, textarea, [role="button"]')
+          : null;
       if (interactiveEl) {
         const customLabel = interactiveEl.getAttribute('data-cursor');
         if (customLabel) {
