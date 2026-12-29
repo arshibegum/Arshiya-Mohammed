@@ -25,7 +25,7 @@ export const PERSONAL_INFO = {
   email: 'arshiyamohammed0530@gmail.com',
   emailIsPlaceholder: false,
   location: 'Andhra Pradesh, India',
-  resumePath: '/Arshiya_Mohammed_Resume.pdf',
+  resumePath: `${import.meta.env.BASE_URL}Arshiya_Mohammed_Resume.pdf`,
   socials: {
     github: {
       label: 'GitHub',
