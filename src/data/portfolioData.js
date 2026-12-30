@@ -5,7 +5,9 @@ import mohammadiyaAi from '../assets/mohammadiya-ai.jpg';
 import thedayhrHome from '../assets/thedayhr-home.jpg';
 import thedayhrLeave from '../assets/thedayhr-leave.jpg';
 import thedayhrFace from '../assets/thedayhr-face.jpg';
-import maAdminImg from '../assets/project-ma-admin.jpg';
+import maAdminDashboard from '../assets/ma-admin-dashboard.jpg';
+import maAdminProducts from '../assets/ma-admin-products.jpg';
+import maAdminInventory from '../assets/ma-admin-inventory.jpg';
 import certMongodb from '../assets/certs/cert-mongodb.png';
 import certGithub from '../assets/certs/cert-github.png';
 import certSql from '../assets/certs/cert-sql.png';
@@ -174,8 +176,32 @@ export const PROJECTS = [
     title: 'MA ADMIN',
     subtitle: 'Centralized Operations & Catalog Management Console for Mohammadiya Agencies',
     category: 'Operations Console · Inventory & Fulfillment',
-    image: maAdminImg,
-    imageAlt: 'MA Admin administrative dashboard interface for Mohammadiya Agencies on desktop and tablet',
+    screenLayout: 'desktop',
+    image: maAdminDashboard,
+    imageAlt: 'MA Admin web operations dashboard for Mohammadiya Agencies',
+    screens: [
+      {
+        id: 'ma-dashboard',
+        label: 'Dashboard',
+        caption: 'Orders Pipeline & Store Metrics',
+        image: maAdminDashboard,
+        alt: 'MA Admin dashboard showing orders fulfillment pipeline, catalog metrics, and low stock alerts',
+      },
+      {
+        id: 'ma-products',
+        label: 'Products',
+        caption: 'Product Catalog & Datasheet Import',
+        image: maAdminProducts,
+        alt: 'MA Admin products management table with brand/category filters and datasheet import',
+      },
+      {
+        id: 'ma-inventory',
+        label: 'Inventory',
+        caption: 'Variant Stock Adjustment',
+        image: maAdminInventory,
+        alt: 'MA Admin inventory adjustment workspace for multi-variant product stock control',
+      },
+    ],
     description:
       'A centralized web operations console built for Mohammadiya Agencies staff to manage product catalogs, bulk datasheet onboarding, live warehouse inventory, order fulfillment, returns, promotional campaigns, and sales performance in one workspace.',
     technologies: ['Flutter Web', 'Riverpod', 'Node.js', 'Express.js', 'MongoDB', 'Google Gemini API'],

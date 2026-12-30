@@ -9,6 +9,76 @@ import SectionHeader from './SectionHeader';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function MultiScreenDesktopStage({ project, onOpenModal, prefersReducedMotion }) {
+  const [featured, ...secondary] = project.screens;
+
+  return (
+    <div className="relative rounded-2xl border border-[#DCD6C8] bg-[#EDE9DF]/65 p-3.5 sm:p-4">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#4E4D47]">
+          {project.index} · Web Operations Console
+        </span>
+        <span className="font-mono text-[10px] text-[#706E65]">
+          Click to inspect
+        </span>
+      </div>
+
+      {/* Primary Desktop Screen */}
+      <motion.button
+        type="button"
+        onClick={() => onOpenModal(project, 0)}
+        data-cursor="VIEW"
+        whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+        className="group/desk relative block w-full overflow-hidden rounded-xl border border-[#141413]/20 bg-[#0B0B0F] p-1 text-left transition-all duration-300 hover:border-[#B8502B] hover:shadow-[0_14px_28px_-14px_rgba(20,20,19,0.35)]"
+        aria-label={`Inspect ${featured.caption} screen`}
+      >
+        <div className="relative overflow-hidden rounded-lg aspect-[16/10]">
+          <img
+            src={featured.image}
+            alt={featured.alt}
+            decoding="async"
+            className="h-full w-full object-cover object-top"
+          />
+          <span className="pointer-events-none absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#141413]/75 text-[#F6F4EF] opacity-0 transition-opacity group-hover/desk:opacity-100">
+            <Maximize2 className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </div>
+      </motion.button>
+
+      {/* Secondary Desktop Thumbnails */}
+      {secondary.length > 0 && (
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+          {secondary.map((scr, idx) => (
+            <motion.button
+              key={scr.id}
+              type="button"
+              onClick={() => onOpenModal(project, idx + 1)}
+              data-cursor="VIEW"
+              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+              className="group/sub relative overflow-hidden rounded-lg border border-[#141413]/20 bg-[#0B0B0F] p-0.5 text-left transition-all duration-300 hover:border-[#B8502B]"
+              aria-label={`Inspect ${scr.caption} screen`}
+            >
+              <div className="relative overflow-hidden rounded-md aspect-[16/10]">
+                <img
+                  src={scr.image}
+                  alt={scr.alt}
+                  decoding="async"
+                  className="h-full w-full object-cover object-top"
+                />
+                <span className="pointer-events-none absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#141413]/75 text-[#F6F4EF] opacity-0 transition-opacity group-hover/sub:opacity-100">
+                  <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                </span>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MultiScreenPhoneStage({ project, onOpenModal, prefersReducedMotion }) {
   return (
     <div className="relative rounded-2xl border border-[#DCD6C8] bg-[#EDE9DF]/65 p-3.5 sm:p-4">
@@ -143,11 +213,19 @@ export default function Projects() {
                     className={`lg:col-span-5 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
                   >
                     {hasMultiScreens ? (
-                      <MultiScreenPhoneStage
-                        project={project}
-                        onOpenModal={openProjectModal}
-                        prefersReducedMotion={prefersReducedMotion}
-                      />
+                      project.screenLayout === 'desktop' ? (
+                        <MultiScreenDesktopStage
+                          project={project}
+                          onOpenModal={openProjectModal}
+                          prefersReducedMotion={prefersReducedMotion}
+                        />
+                      ) : (
+                        <MultiScreenPhoneStage
+                          project={project}
+                          onOpenModal={openProjectModal}
+                          prefersReducedMotion={prefersReducedMotion}
+                        />
+                      )
                     ) : (
                       <button
                         type="button"
@@ -303,31 +381,82 @@ export default function Projects() {
 
               {Array.isArray(selectedModal.project.screens) &&
               selectedModal.project.screens.length > 0 ? (
-                <div className="mt-4 rounded-xl border border-[#DCD6C8] bg-[#EDE9DF] p-3.5 sm:p-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {selectedModal.project.screens.map((scr, idx) => (
-                      <div
-                        key={scr.id}
-                        className={`rounded-xl border-2 bg-[#0B1220] p-1 ${
-                          selectedModal.screenIndex === idx
-                            ? 'border-[#B8502B]'
-                            : 'border-[#141413]/20'
-                        }`}
-                      >
-                        <div className="overflow-hidden rounded-lg aspect-[9/18]">
-                          <img
-                            src={scr.image}
-                            alt={scr.alt}
-                            className="h-full w-full object-cover object-top"
-                          />
-                        </div>
-                        <p className="mt-1.5 pb-0.5 text-center font-mono text-[10px] text-[#F6F4EF]">
-                          {scr.caption}
-                        </p>
+                selectedModal.project.screenLayout === 'desktop' ? (
+                  <div className="mt-4 rounded-xl border border-[#DCD6C8] bg-[#EDE9DF] p-3.5 sm:p-4 space-y-3">
+                    <div
+                      className={`rounded-xl border-2 bg-[#0B0B0F] p-1 ${
+                        selectedModal.screenIndex === 0
+                          ? 'border-[#B8502B]'
+                          : 'border-[#141413]/20'
+                      }`}
+                    >
+                      <div className="overflow-hidden rounded-lg aspect-[16/10]">
+                        <img
+                          src={selectedModal.project.screens[selectedModal.screenIndex]?.image || selectedModal.project.screens[0].image}
+                          alt={selectedModal.project.screens[selectedModal.screenIndex]?.alt || selectedModal.project.screens[0].alt}
+                          className="h-full w-full object-cover object-top"
+                        />
                       </div>
-                    ))}
+                      <p className="mt-1.5 pb-0.5 text-center font-mono text-[10px] text-[#F6F4EF]">
+                        {selectedModal.project.screens[selectedModal.screenIndex]?.caption || selectedModal.project.screens[0].caption}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {selectedModal.project.screens.map((scr, idx) => (
+                        <button
+                          key={scr.id}
+                          type="button"
+                          onClick={() =>
+                            setSelectedModal((prev) => (prev ? { ...prev, screenIndex: idx } : prev))
+                          }
+                          className={`rounded-lg border-2 bg-[#0B0B0F] p-0.5 text-left transition-colors ${
+                            selectedModal.screenIndex === idx
+                              ? 'border-[#B8502B]'
+                              : 'border-[#141413]/20 opacity-80 hover:opacity-100'
+                          }`}
+                        >
+                          <div className="overflow-hidden rounded-md aspect-[16/10]">
+                            <img
+                              src={scr.image}
+                              alt={scr.alt}
+                              className="h-full w-full object-cover object-top"
+                            />
+                          </div>
+                          <p className="mt-1 pb-0.5 text-center font-mono text-[9px] text-[#F6F4EF]">
+                            {scr.label}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="mt-4 rounded-xl border border-[#DCD6C8] bg-[#EDE9DF] p-3.5 sm:p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {selectedModal.project.screens.map((scr, idx) => (
+                        <div
+                          key={scr.id}
+                          className={`rounded-xl border-2 bg-[#0B1220] p-1 ${
+                            selectedModal.screenIndex === idx
+                              ? 'border-[#B8502B]'
+                              : 'border-[#141413]/20'
+                          }`}
+                        >
+                          <div className="overflow-hidden rounded-lg aspect-[9/18]">
+                            <img
+                              src={scr.image}
+                              alt={scr.alt}
+                              className="h-full w-full object-cover object-top"
+                            />
+                          </div>
+                          <p className="mt-1.5 pb-0.5 text-center font-mono text-[10px] text-[#F6F4EF]">
+                            {scr.caption}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
               ) : (
                 <div className="mt-4 overflow-hidden rounded-xl border border-[#DCD6C8] aspect-[16/10] bg-[#EDE9DF]">
                   <img
