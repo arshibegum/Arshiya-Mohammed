@@ -263,6 +263,7 @@ export default function Projects() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-lenis-prevent
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/55 backdrop-blur-sm p-4 sm:p-6"
             onClick={() => setSelectedModal(null)}
             role="dialog"
@@ -275,7 +276,8 @@ export default function Projects() {
               exit={{ opacity: 0, y: 12, scale: 0.97 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCD6C8] bg-[#F6F4EF] p-5 sm:p-7 shadow-2xl"
+              data-lenis-prevent
+              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl border border-[#DCD6C8] bg-[#F6F4EF] p-5 sm:p-7 shadow-2xl"
             >
               <button
                 type="button"
