@@ -32,9 +32,8 @@ export default function Footer({ onNavigate }) {
           </button>
         </div>
 
-        <div className="mt-6 pt-5 border-t border-[#DCD6C8] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] text-[#706E65]">
+        <div className="mt-6 pt-5 border-t border-[#DCD6C8] text-center font-mono text-[11px] text-[#706E65]">
           <p>© {CURRENT_YEAR} {PERSONAL_INFO.shortName}. Software &amp; Flutter Developer Portfolio.</p>
-          <p>Class of 2027 · Computer Science &amp; Engineering</p>
         </div>
       </div>
     </footer>
