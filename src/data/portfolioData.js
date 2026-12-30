@@ -119,8 +119,8 @@ export const PROJECTS = [
     id: 'mohammadiya-agencies',
     index: '01',
     title: 'MOHAMMADIYA AGENCIES',
-    subtitle: 'Full-Stack E-Commerce Platform',
-    category: 'Melos Monorepo · Mobile & Backend',
+    subtitle: 'B2B & Retail Commerce Platform for Commercial Vehicle Spares',
+    category: 'Commercial Spares · Customer & Operations Platform',
     image: mohammadiyaHome,
     imageAlt: 'Mohammadiya Agencies Flutter mobile application screens',
     screens: [
@@ -147,7 +147,7 @@ export const PROJECTS = [
       },
     ],
     description:
-      'Architected a modular Melos monorepo housing a Riverpod Flutter customer mobile app, Firebase-hosted Flutter Web admin console, and decoupled Node.js/Express.js backend.',
+      'Built an end-to-end digital commerce platform for Mohammadiya Agencies—a commercial vehicle air brake and industrial pneumatics distributor—connecting a customer mobile storefront, an internal web operations console, and a centralized order and inventory system.',
     technologies: [
       'Flutter',
       'Dart',
@@ -160,33 +160,33 @@ export const PROJECTS = [
       'FCM',
     ],
     features: [
-      'Architected a Melos monorepo unifying a Riverpod mobile app, Flutter Web admin dashboard, and Node.js/Express.js backend',
-      'Integrated the Google Gemini API to automate datasheet product onboarding and power an in-app compatibility assistant',
-      'Implemented JWT/RBAC APIs, Razorpay payment verification, Redis caching, inventory locking, and FCM push alerts',
+      'Authorized brand showcase, multi-filter catalog search across brands and categories, and seamless cart & wishlist workflows',
+      'In-app smart assistant for part lookup, vehicle compatibility checks, specification help, and order inquiries',
+      'End-to-end checkout with online and cash-on-delivery options, live delivery tracking, self-service return requests, and instant order alerts',
     ],
     architectureNote:
-      'Modular Melos monorepo sharing domain models across the Riverpod Flutter storefront and Firebase-hosted Flutter Web console, backed by JWT/RBAC Node.js APIs, Redis caching, Razorpay verification, and Gemini datasheet parsing.',
+      'Structured as a unified multi-application system sharing consistent product rules and pricing across the customer storefront and staff console, supporting real-time stock reservation, verified online checkout, automated courier tracking, and guided part discovery.',
     repoUrl: 'https://github.com/arshibegum/MA',
   },
   {
     id: 'ma-admin',
     index: '02',
     title: 'MA ADMIN',
-    subtitle: 'Firebase-Hosted Admin Web Console for Mohammadiya Agencies',
-    category: 'Flutter Web · Operations Console',
+    subtitle: 'Centralized Operations & Catalog Management Console for Mohammadiya Agencies',
+    category: 'Operations Console · Inventory & Fulfillment',
     image: maAdminImg,
     imageAlt: 'MA Admin administrative dashboard interface for Mohammadiya Agencies on desktop and tablet',
     description:
-      'The centralized Firebase-hosted Flutter Web administrative dashboard for the Mohammadiya Agencies platform—managing catalog inventory, orders, product datasheet onboarding, and sales metrics.',
+      'A centralized web operations console built for Mohammadiya Agencies staff to manage product catalogs, bulk datasheet onboarding, live warehouse inventory, order fulfillment, returns, promotional campaigns, and sales performance in one workspace.',
     technologies: ['Flutter Web', 'Riverpod', 'Node.js', 'Express.js', 'MongoDB', 'Google Gemini API'],
     features: [
-      'Centralized inventory, orders, and sales metrics dashboard',
-      'Automated datasheet parsing powered by Google Gemini API',
-      'Two-phase inventory locking & stock control workflows',
-      'Role-Based Access Control (RBAC) & JWT-secured API operations',
+      'Unified dashboard tracking sales metrics, order pipelines, low-stock alerts, and fulfillment progress',
+      'Automated product onboarding that reads specifications and part details directly from uploaded product datasheets',
+      'Two-step stock reservation, reverse pickup scheduling, and real-time return & refund status management',
+      'Staff role permissions, discount and banner campaign management, customer review moderation, and system activity logs',
     ],
     architectureNote:
-      'Housed inside the Mohammadiya Agencies Melos monorepo as the administrative Flutter Web console, sharing repository abstractions with the mobile client and communicating with the Node.js/Express.js backend.',
+      'Shares live catalog rules and order lifecycles directly with the customer storefront while keeping internal operations protected behind staff role permissions, stock locks, and complete activity audit trails.',
     repoUrl: 'https://github.com/arshibegum/MA',
   },
   {
