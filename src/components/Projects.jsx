@@ -342,7 +342,7 @@ export default function Projects() {
                     Overview
                   </h4>
                   <p className="text-sm text-[#141413] leading-relaxed">
-                    {selectedModal.project.description}
+                    {selectedModal.project.modalOverview || selectedModal.project.description}
                   </p>
                 </div>
 
@@ -359,16 +359,21 @@ export default function Projects() {
                   <h4 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#706E65] mb-2">
                     Capabilities
                   </h4>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {selectedModal.project.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-start gap-2 rounded-lg border border-[#DCD6C8] bg-[#FFFFFF] px-3 py-2 text-xs text-[#141413]"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#245243] mt-0.5" aria-hidden="true" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
+                  <ul className="grid grid-cols-1 gap-2">
+                    {(selectedModal.project.modalCapabilities || selectedModal.project.features).map(
+                      (feat) => (
+                        <li
+                          key={feat}
+                          className="flex items-start gap-2 rounded-lg border border-[#DCD6C8] bg-[#FFFFFF] px-3 py-2 text-xs text-[#141413] leading-relaxed"
+                        >
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 shrink-0 text-[#245243] mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>{feat}</span>
+                        </li>
+                      ),
+                    )}
                   </ul>
                 </div>
 
